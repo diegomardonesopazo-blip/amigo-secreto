@@ -24,7 +24,7 @@ h1,h2,.big{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.0
 header{background:var(--pine);color:#fff;padding:clamp(22px,4vw,40px) max(5vw,16px) 0;position:relative;overflow:hidden}
 header .in{max-width:760px;margin:auto;position:relative}
 header h1{font-size:clamp(32px,6vw,48px)}
-header p{margin:8px 0 22px;color:#d6e7dd;max-width:46ch}
+header p{margin:8px 0 28px;color:#d6e7dd;max-width:46ch}
 .garland{position:absolute;right:max(5vw,16px);top:0;width:min(260px,38vw);height:120px;pointer-events:none}
 .tabs{display:flex;gap:6px}
 .tabs button{font:700 16px Nunito,sans-serif;border:0;border-radius:12px 12px 0 0;padding:12px 18px;min-height:46px;cursor:pointer;background:rgba(255,255,255,.12);color:#fff}
@@ -100,22 +100,18 @@ button,.btn{font:700 15px Nunito,sans-serif;border-radius:10px;min-height:44px;p
  </svg>
  <div class="in">
   <h1>Amigo secreto familiar</h1>
-  <p>Sorteo sin trampas: cada persona recibe su propio sobre sellado y nadie más ve a quién le tocó, ni siquiera quien organiza.</p>
-  <div class="tabs" role="tablist">
-   <button id="tOrg" role="tab" aria-selected="true">Organizar sorteo</button>
-   <button id="tAbr" role="tab" aria-selected="false">Abrir mi sobre</button>
-  </div>
+  <p id="sub">Cada persona recibe su propio sobre sellado y nadie más ve a quién le tocó.</p>
  </div>
 </header>
 
 <main>
- <section id="vOrg">
+ <section id="vOrg" hidden>
+  <div class="msg ok">Vista del organizador. Guarda esta dirección (termina en <b>#organizar</b>): tu familia solo verá la opción de abrir su sobre.</div>
   <div class="step">
    <h2><span class="n">1</span>Participantes</h2>
    <p class="hint">Nombre, celular para WhatsApp (ej: +56 9 1234 5678) y correo. Basta con uno de los dos.</p>
    <div id="gente"></div>
    <button id="add">+ Agregar persona</button>
-   <p class="sample">Los 7 nombres y datos son de ejemplo: cámbialos por los de tu familia.</p>
   </div>
 
   <div class="step">
@@ -179,8 +175,8 @@ button,.btn{font:700 15px Nunito,sans-serif;border-radius:10px;min-height:44px;p
   </div>
 
   <div class="step" id="pegar">
-   <h2>¿Te llegó un código?</h2>
-   <p class="hint">Si tu enlace no mostró el sobre, pega aquí el código o el enlace completo que te enviaron.</p>
+   <h2>Abrir mi sobre</h2>
+   <p class="hint">Pega aquí el enlace completo o el código que te llegó por WhatsApp.</p>
    <form class="paste" id="pForm"><input id="pIn" placeholder="s1a4f0d4…" aria-label="Código"><button class="wa" type="submit">Abrir</button></form>
    <div id="pErr" class="msg err" hidden>Ese código no es válido. Revisa que lo copiaste completo.</div>
   </div>
@@ -199,12 +195,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Math.random().toString(36).slice(2,9);
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
 
-const ejemplo=()=>{const g=[['Diego','+56 9 1111 1111'],['Camila','+56 9 2222 2222'],['Javier','+56 9 3333 3333'],['Valentina','+56 9 4444 4444'],['Sofía','+56 9 5555 5555'],['Tomás','+56 9 6666 6666'],['Fernanda','+56 9 7777 7777']]
+const ejemplo=()=>{const g=[['Diego','+56 9 6215 0131'],['Luzmira','+56 9 7898 2508'],['Marco','+56 9 5531 4642'],['Mariela','+56 9 8474 0898'],['Vero','+56 9 5664 1792'],['Rosa','+56 9 8362 7992'],['Alvaro','+56 9 6205 7831'],['Raul','+56 9 9089 7078']]
  .map(([n,t])=>({id:uid(),nombre:n,tel:t,correo:''}));
- return {gente:g,excl:[[g[0].id,g[1].id],[g[2].id,g[3].id]],mutuos:true,monto:'$15.000',fecha:'24 de diciembre',url:'',sorteo:null}};
-let st;try{st=JSON.parse(localStorage.getItem('amigoSecretoV1'))}catch(e){}
+ return {gente:g,excl:[],mutuos:true,monto:'$15.000',fecha:'24 de diciembre',url:'',sorteo:null}};
+let st;try{st=JSON.parse(localStorage.getItem('amigoSecretoV2'))}catch(e){}
 if(!st||!Array.isArray(st.gente))st=ejemplo();
-const save=()=>{try{localStorage.setItem('amigoSecretoV1',JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem('amigoSecretoV2',JSON.stringify(st))}catch(e){}};
 
 /* ---------- organizador ---------- */
 function renderGente(){
@@ -266,7 +262,7 @@ const urlOk=()=>/^https?:\/\/\S+$/i.test(base());
 const telWa=t=>{let d=String(t||'').replace(/\D/g,'');if(d.length===9&&d[0]==='9')d='56'+d;return d};
 function mensaje(it){
  const det=[st.monto&&`Presupuesto: ${st.monto}`,st.fecha&&`Intercambio: ${st.fecha}`].filter(Boolean).join('\n');
- return `¡Hola ${it.nombre}! 🎁 Ya hicimos el sorteo del amigo secreto familiar.\n\nAbre tu sobre aquí (solo tú lo verás):\n${base()}#${it.codigo}\n\n${det?det+'\n\n':''}Si el enlace no te muestra el sobre, entra a ${base()} , toca 'Abrir mi sobre' y pega este código:\n${it.codigo}`;
+ return `¡Hola ${it.nombre}! 🎁 Ya hicimos el sorteo del amigo secreto familiar.\n\nAbre tu sobre aquí (solo tú lo verás):\n${base()}#${it.codigo}\n\n${det?det+'\n\n':''}Si el enlace no te muestra el sobre, entra a ${base()} y pega este código:\n${it.codigo}`;
 }
 const sello='<svg class="seal" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="#d8a23a"/><path d="M11 5.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff8e6"/></svg>';
 function renderSorteo(){
@@ -301,11 +297,11 @@ $('env').onclick=abrir;$('env').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e
 $('pForm').addEventListener('submit',e=>{e.preventDefault();const o=dec($('pIn').value);$('pErr').hidden=!!o;if(o){mostrarSobre(o);$('pegar').hidden=true}});
 
 function vista(v){const org=v==='org';$('vOrg').hidden=!org;$('vAbr').hidden=org;
- $('tOrg').setAttribute('aria-selected',org);$('tAbr').setAttribute('aria-selected',!org)}
-$('tOrg').onclick=()=>{vista('org');try{location.hash='organizar'}catch(e){}};
-$('tAbr').onclick=()=>{vista('abr');$('sobre').hidden=true;$('pegar').hidden=false;try{location.hash='abrir'}catch(e){}};
+ $('sub').textContent=org?'Organiza el sorteo: cada persona recibe su propio sobre sellado y nadie más ve a quién le tocó, ni siquiera tú.':'Abre el enlace que te llegó por WhatsApp para ver tu sobre. Solo tú puedes verlo.'}
 function ruta(){const h=decodeURIComponent(location.hash.slice(1));const o=/^s[0-9a-f]+$/i.test(h)?dec(h):null;
- if(o){vista('abr');mostrarSobre(o)}else if(h==='abrir'){vista('abr')}else if(/^s[0-9a-f]+$/i.test(h)){vista('abr');$('pErr').hidden=false}else vista('org')}
+ if(h==='organizar'){vista('org');return}
+ vista('abr');$('sobre').hidden=true;$('pegar').hidden=false;$('pErr').hidden=true;
+ if(o)mostrarSobre(o);else if(/^s[0-9a-f]+$/i.test(h))$('pErr').hidden=false}
 addEventListener('hashchange',ruta);
 
 /* ---------- inicio ---------- */
